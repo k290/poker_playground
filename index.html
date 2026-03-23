@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Texas Hold'em Study Configurator</title>
+  <style>
+    :root {
+      --bg: #0b0f12;
+      --panel: #131b20;
+      --panel-border: #2b3a42;
+      --text: #ecf1f4;
+      --muted: #9cb2be;
+      --accent: #13b983;
+      --accent-2: #0f8a62;
+      --table-edge: #341e12;
+      --table-felt: #1a7f4b;
+      --table-felt-dark: #115c36;
+      --chip-red: #e34850;
+      --chip-blue: #4e93f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, #1a242c 0%, #0b0f12 45%),
+        radial-gradient(circle at 75% 80%, #111920 0%, #0b0f12 35%);
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(330px, 420px) 1fr;
+      gap: 16px;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: linear-gradient(165deg, #18242b 0%, #10181d 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px;
+      overflow: auto;
+      max-height: calc(100vh - 32px);
+    }
+
+    .panel h1 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .section {
+      border: 1px solid #30424d;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      background: rgba(10, 16, 20, 0.45);
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: #d6e3ea;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .row.one {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #36505f;
+      background: #0f171d;
+      color: var(--text);
+      padding: 8px;
+      font-size: 0.88rem;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--accent);
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      color: #dce7ed;
+      font-size: 0.85rem;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, #34505f, #243843);
+    }
+
+    .players-config {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-card {
+      border: 1px solid #314750;
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(13, 22, 27, 0.9);
+    }
+
+    .player-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap {
+      min-height: calc(100vh - 32px);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .table-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 3;
+      width: 170px;
+    }
+
+    .table-actions button + button {
+      margin-top: 8px;
+    }
+
+    .table {
+      position: relative;
+      width: min(1100px, 100%);
+      aspect-ratio: 16 / 10;
+      border-radius: 48% / 44%;
+      background: radial-gradient(circle at 50% 40%, var(--table-felt) 0%, var(--table-felt-dark) 70%);
+      border: 20px solid var(--table-edge);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+        inset 0 -22px 45px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+
+    .center-area {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+
+    .board {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(10, 20, 26, 0.82);
+      border: 1px solid #375060;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pot-chip {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff8d95 0%, var(--chip-red) 60%, #95242d 100%);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .seat-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .seat {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 140px;
+      background: rgba(10, 19, 24, 0.8);
+      border: 1px solid #355060;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      backdrop-filter: blur(1px);
+      pointer-events: auto;
+    }
+
+    .remove-player-btn {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #5f7a88;
+      background: linear-gradient(180deg, #3e5563, #30434f);
+      color: #f0f6f9;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .seat-badge {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #9f7a25;
+      background: linear-gradient(180deg, #f1c45a, #c48d21);
+      color: #1d1306;
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .seat-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .seat-stack {
+      font-size: 0.78rem;
+      color: #c2d3dc;
+      margin-top: 2px;
+    }
+
+    .seat-bet {
+      margin: 6px auto 0;
+      width: fit-content;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(32, 51, 63, 0.95);
+      border: 1px solid #446074;
+    }
+
+    .bet-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(15, 31, 40, 0.96);
+      border: 1px solid #527082;
+      color: #eaf2f6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .inline-value-input {
+      width: 110px;
+      border-radius: 8px;
+      border: 1px solid #4b6a79;
+      background: #0c161c;
+      color: #f1f6f9;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .inline-value-input.bet {
+      width: 92px;
+      font-weight: 700;
+    }
+
+    .hole-cards {
+      margin-top: 6px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card {
+      width: 52px;
+      height: 72px;
+      border-radius: 8px;
+      border: 2px solid #d8e1e7;
+      background: #ffffff;
+      color: #0f1720;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+
+    .card.red {
+      color: #c42334;
+    }
+
+    .card.facedown {
+      color: transparent;
+      border-color: #1f2f3a;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #223744 0,
+          #223744 8px,
+          #1a2b35 8px,
+          #1a2b35 16px
+        );
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.15), 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-slot {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card.empty {
+      border-style: dashed;
+      border-color: #8097a3;
+      background: rgba(226, 236, 241, 0.95);
+      color: #1c2a33;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .card.empty.facedown {
+      border-style: solid;
+      color: rgba(255, 255, 255, 0.85);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #2a4252 0,
+          #2a4252 8px,
+          #213642 8px,
+          #213642 16px
+        );
+    }
+
+    .card-hint {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .config-cards {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-config {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 12, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(900px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid #3e5563;
+      background: linear-gradient(170deg, #18242c 0%, #10171d 100%);
+      padding: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .deck-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .deck-row {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .deck-item {
+      border: 1px solid #476173;
+      border-radius: 8px;
+      padding: 8px;
+      background: #0f171d;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .deck-item.red {
+      color: #ff8f99;
+    }
+
+    .deck-item:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        max-height: none;
+      }
+
+      .table-wrap {
+        min-height: 58vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="panel">
+      <h1>Hold'em Study Configurator</h1>
+      <p class="subtitle">Configure player stacks, bets, cards, and run equity analysis.</p>
+
+      <section class="section">
+        <h2>Analysis</h2>
+        <div class="row">
+          <div>
+            <label for="analysisIters">Simulation Iterations</label>
+            <input id="analysisIters" type="number" min="500" max="50000" step="500" value="8000">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button type="button" id="analyzeBtn">Analyze Win %</button>
+            <button type="button" id="analyzeEvBtn" class="secondary" style="margin-top:8px;">Analyze EV (SPR)</button>
+          </div>
+        </div>
+        <div id="analysisOutput" class="subtitle" style="margin: 4px 0 0;"></div>
+      </section>
+
+      <section class="section">
+        <h2>Players</h2>
+        <div id="playersConfig" class="players-config"></div>
+      </section>
+    </aside>
+
+    <main class="table-wrap">
+      <div class="table-actions">
+        <button id="addPlayerBtn" type="button">Add player</button>
+        <button id="collectBetsBtn" type="button" class="secondary">Collect Bets</button>
+      </div>
+      <div class="table">
+        <div class="center-area">
+          <div id="boardVisual" class="board"></div>
+          <div id="potVisual" class="pot" title="Click to set pot chips">
+            <span class="pot-chip"></span>
+            <span id="potText"></span>
+          </div>
+        </div>
+        <div id="seatLayer" class="seat-layer"></div>
+      </div>
+    </main>
+  </div>
+  <div id="cardModalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title">Select Card</h3>
+        <button type="button" id="closeModalBtn" class="secondary">Close</button>
+      </div>
+      <div id="deckGrid" class="deck-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="clearSlotBtn" class="secondary">Clear Slot</button>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
